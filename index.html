@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA HUNTER AI - Ultra Powerful Sound Detector</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #030a1c;
+            --panel-bg: rgba(5, 18, 44, 0.85);
+            --neon-blue: #00e5ff;
+            --neon-green: #39ff14;
+            --neon-purple: #b026ff;
+            --neon-yellow: #ffe600;
+            --border-glow: 0 0 12px rgba(0, 229, 255, 0.45);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top center, #0c224a 0%, #020814 70%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ================= GRID FLOW LAYOUT ================= */
+        .app-container {
+            display: grid;
+            grid-template-rows: auto 1fr auto auto;
+            gap: 14px;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        /* 1. Header Row */
+        .header {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 0.8fr;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(6,22,56,0.95), rgba(14,32,74,0.8));
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 10px 18px;
+            box-shadow: var(--border-glow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            font-size: 2rem;
+            color: var(--neon-blue);
+            filter: drop-shadow(0 0 8px var(--neon-blue));
+        }
+
+        .brand-text h1 {
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+            font-style: italic;
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .brand-text h1 span {
+            color: var(--neon-blue);
+        }
+
+        .brand-text p {
+            font-size: 0.8rem;
+            color: var(--neon-yellow);
+            font-weight: 600;
+        }
+
+        .tagline {
+            text-align: center;
+            color: var(--neon-blue);
+            font-weight: 600;
+            font-style: italic;
+            font-size: 1.05rem;
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+        }
+
+        .header-status {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1.5px solid var(--neon-green);
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: rgba(57, 255, 20, 0.12);
+            color: var(--neon-green);
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+        }
+
+        .pulse-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-green);
+            animation: blink 1.2s infinite;
+        }
+
+        .settings-btn {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--neon-blue);
+            color: var(--neon-blue);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* 2. Main 3-Column Grid */
+        .main-dashboard {
+            display: grid;
+            grid-template-columns: 1.1fr 1.2fr 1.1fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: var(--border-glow);
+            position: relative;
+        }
+
+        /* Left Column Flow */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .live-dot {
+            color: #ff2e4c;
+            margin-right: 5px;
+            animation: blink 1s infinite;
+        }
+
+        .live-view-box {
+            height: 190px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(0,25,55,0.4), rgba(0,10,25,0.9)),
+                        url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80') center/cover;
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .live-view-box::after {
+            content: "Night Vision Active";
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            font-size: 0.72rem;
+            color: var(--neon-green);
+            background: rgba(0,0,0,0.6);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .waveform-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .db-value {
+            color: var(--neon-green);
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        #waveCanvas {
+            width: 100%;
+            height: 110px;
+            margin-top: auto;
+        }
+
+        /* Center Radar Panel */
+        .radar-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-height: 330px;
+        }
+
+        .radar {
+            width: 310px;
+            height: 310px;
+            border-radius: 50%;
+            border: 3px solid var(--neon-blue);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.45), inset 0 0 35px rgba(57, 255, 20, 0.25);
+            background:
+                radial-gradient(circle, transparent 19%, rgba(57,255,20,0.25) 20%, transparent 21%),
+                radial-gradient(circle, transparent 39%, rgba(57,255,20,0.25) 40%, transparent 41%),
+                radial-gradient(circle, transparent 59%, rgba(57,255,20,0.25) 60%, transparent 61%),
+                radial-gradient(circle, transparent 79%, rgba(57,255,20,0.25) 80%, transparent 81%),
+                linear-gradient(0deg, transparent 49.5%, rgba(0,229,255,0.4) 50%, transparent 50.5%),
+                linear-gradient(90deg, transparent 49.5%, rgba(0,229,255,0.4) 50%, transparent 50.5%),
+                rgba(4, 24, 30, 0.75);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .radar-sweep {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(from 0deg, rgba(57, 255, 20, 0.55) 0deg, transparent 65deg);
+            border-radius: 50%;
+            animation: spin 4s linear infinite;
+        }
+
+        .radar-blip {
+            position: absolute;
+            top: 28%;
+            right: 25%;
+            width: 14px;
+            height: 14px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--neon-green);
+            animation: blink 1.2s infinite;
+        }
+
+        .dir {
+            position: absolute;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+        .dir-n { top: 8px; left: 50%; transform: translateX(-50%); color: #ff3b3b; }
+        .dir-s { bottom: 8px; left: 50%; transform: translateX(-50%); }
+        .dir-w { left: 10px; top: 50%; transform: translateY(-50%); }
+        .dir-e { right: 10px; top: 50%; transform: translateY(-50%); }
+
+        /* Right Panel: Sound Detected Card */
+        .detected-panel {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .detected-title {
+            color: var(--neon-green);
+            font-size: 1.35rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detected-info {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .animal-thumb {
+            width: 110px;
+            height: 100px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-green);
+            background: rgba(57, 255, 20, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: var(--neon-green);
+        }
+
+        .animal-name h2 {
+            color: var(--neon-yellow);
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        .animal-name p {
+            font-size: 0.95rem;
+            color: #d7f7ff;
+        }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+        }
+
+        .bars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .bar {
+            width: 8px;
+            height: 18px;
+            background: var(--neon-green);
+            border-radius: 2px;
+            box-shadow: 0 0 6px var(--neon-green);
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--neon-blue);
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: rgba(0, 229, 255, 0.08);
+            font-size: 0.98rem;
+        }
+
+        .stat-box span.val {
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        /* 3. Recent Detections Row */
+        .recent-section {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--neon-blue);
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-shadow: var(--border-glow);
+        }
+
+        .recent-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .recent-card {
+            border: 1px solid rgba(0, 229, 255, 0.6);
+            border-radius: 10px;
+            padding: 8px;
+            background: rgba(4, 18, 44, 0.9);
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+            cursor: pointer;
+        }
+
+        .recent-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--neon-green);
+        }
+
+        .recent-card .icon {
+            font-size: 1.5rem;
+            color: var(--neon-blue);
+            margin-bottom: 4px;
+        }
+
+        .recent-card .name {
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .recent-card .meta {
+            font-size: 0.78rem;
+            color: var(--neon-green);
+            margin-top: 2px;
+        }
+
+        .recent-card .time {
+            font-size: 0.72rem;
+            color: #a9c5e0;
+        }
+
+        /* 4. Bottom Navigation Bar */
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: var(--panel-bg);
+            border: 1.5px solid rgba(0, 229, 255, 0.6);
+            border-radius: 12px;
+            color: #fff;
+            padding: 10px 6px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn i {
+            font-size: 1.2rem;
+            color: var(--neon-blue);
+        }
+
+        .nav-btn.active, .nav-btn:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 14px rgba(0, 229, 255, 0.6);
+            background: rgba(0, 229, 255, 0.16);
+        }
+
+        .listen-btn {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 18px rgba(176, 38, 255, 0.6);
+            background: radial-gradient(circle, rgba(0,229,255,0.28), rgba(176,38,255,0.22));
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        .listen-btn i {
+            color: #fff;
+            font-size: 1.4rem;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 1024px) {
+            .header { grid-template-columns: 1fr; gap: 10px; text-align: center; }
+            .brand, .header-status { justify-content: center; }
+            .main-dashboard { grid-template-columns: 1fr; }
+            .recent-grid { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
+            .bottom-nav { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <header class="header">
+        <div class="brand">
+            <i class="fa-solid fa-microphone-lines brand-icon"></i>
+            <div class="brand-text">
+                <h1>NOVA HUNTER <span>AI</span></h1>
+                <p>Ultra Powerful Sound Detector</p>
+            </div>
+        </div>
+        <div class="tagline">Hear • Detect • Locate • Explore</div>
+        <div class="header-status">
+            <div class="ai-badge"><span class="pulse-dot"></span> AI ACTIVE</div>
+            <button class="settings-btn" title="Settings"><i class="fa-solid fa-gear"></i></button>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Grid -->
+    <main class="main-dashboard">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <section class="panel">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-circle live-dot"></i> Live View (Night Mode)</span>
+                </div>
+                <div class="live-view-box">
+                    <i class="fa-solid fa-crosshairs" style="font-size: 2.2rem; color: rgba(0,229,255,0.6);"></i>
+                </div>
+            </section>
+
+            <section class="panel waveform-panel">
+                <div class="panel-header">
+                    <span><i class="fa-solid fa-volume-high" style="color:var(--neon-blue);"></i> Live Audio Waveform</span>
+                    <span class="db-value" id="dbDisplay">48 dB</span>
+                </div>
+                <canvas id="waveCanvas"></canvas>
+            </section>
+        </div>
+
+        <!-- Center Radar Panel -->
+        <section class="panel radar-wrapper">
+            <div class="radar">
+                <div class="radar-sweep"></div>
+                <div class="radar-blip" title="Detected Source"></div>
+                <span class="dir dir-n">N</span>
+                <span class="dir dir-s">S</span>
+                <span class="dir dir-w">W</span>
+                <span class="dir dir-e">E</span>
+            </div>
+        </section>
+
+        <!-- Right Detection Card -->
+        <section class="panel detected-panel">
+            <div class="detected-title">
+                <i class="fa-solid fa-circle-check"></i> Sound Detected!
+            </div>
+
+            <div class="detected-info">
+                <div class="animal-thumb">
+                    <i class="fa-solid fa-bug"></i>
+                </div>
+                <div class="animal-name">
+                    <h2>Cricket / Grasshopper</h2>
+                    <p>(ঝিঁঝি পোকার ডাক)</p>
+                </div>
+            </div>
+
+            <div class="confidence-row">
+                <div class="bars">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar" style="opacity:0.4;"></div>
+                </div>
+                <div>Confidence: <strong style="color:var(--neon-green);">96.4%</strong></div>
+            </div>
+
+            <div class="stat-box">
+                <span><i class="fa-solid fa-ruler-horizontal" style="color:var(--neon-blue);"></i> Distance</span>
+                <span class="val">~ 12 m</span>
+            </div>
+            <div class="stat-box">
+                <span><i class="fa-solid fa-location-arrow" style="color:var(--neon-blue);"></i> Direction</span>
+                <span class="val">Right ↗</span>
+            </div>
+            <div class="stat-box">
+                <span><i class="fa-solid fa-volume-low" style="color:var(--neon-blue);"></i> Sound Level</span>
+                <span class="val">48 dB</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Recent Detections Row -->
+    <section class="recent-section">
+        <div class="panel-header" style="margin-bottom:0;">
+            <span><i class="fa-solid fa-clock-rotate-left" style="color:var(--neon-blue);"></i> Recent Detections</span>
+            <span style="font-size:0.82rem; color:var(--neon-blue); cursor:pointer;">View All →</span>
+        </div>
+        <div class="recent-grid">
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-crow"></i></div><div class="name">Owl</div><div class="meta">~ 45 m ↑</div><div class="time">22:47:18</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-cat"></i></div><div class="name">Cat</div><div class="meta">~ 8 m ←</div><div class="time">22:47:12</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-bug"></i></div><div class="name">Mouse</div><div class="meta">~ 6 m ↓</div><div class="time">22:46:57</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-dog"></i></div><div class="name">Jackal</div><div class="meta">~ 32 m →</div><div class="time">22:46:40</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-paw"></i></div><div class="name">Monkey</div><div class="meta">~ 50 m ↑</div><div class="time">22:46:21</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-dove"></i></div><div class="name">Bird</div><div class="meta">~ 28 m ←</div><div class="time">22:45:59</div></div>
+            <div class="recent-card"><div class="icon"><i class="fa-solid fa-shield-dog"></i></div><div class="name">Fox</div><div class="meta">~ 40 m ←</div><div class="time">22:45:33</div></div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active"><i class="fa-solid fa-house"></i><span>Home</span></button>
+        <button class="nav-btn"><i class="fa-solid fa-moon"></i><span>Night Mode</span></button>
+        <button class="nav-btn"><i class="fa-solid fa-paw"></i><span>Animal DB</span></button>
+        <button class="nav-btn listen-btn" id="listenToggle"><i class="fa-solid fa-microphone"></i><span>Listening...</span></button>
+        <button class="nav-btn"><i class="fa-solid fa-location-dot"></i><span>Map View</span></button>
+        <button class="nav-btn"><i class="fa-solid fa-clock-rotate-left"></i><span>History</span></button>
+        <button class="nav-btn"><i class="fa-solid fa-grip"></i><span>More</span></button>
+    </nav>
+</div>
+
+<script>
+    // Live Audio Waveform Animation
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    let phase = 0;
+
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function drawWaveform() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const bars = 48;
+        const barWidth = canvas.width / bars;
+        const centerY = canvas.height / 2;
+
+        for (let i = 0; i < bars; i++) {
+            const amplitude = Math.sin(i * 0.35 + phase) * Math.cos(i * 0.12 - phase * 0.6);
+            const height = Math.abs(amplitude) * (canvas.height * 0.85) + 6;
+            const gradient = ctx.createLinearGradient(0, centerY - height/2, 0, centerY + height/2);
+            gradient.addColorStop(0, '#00e5ff');
+            gradient.addColorStop(0.5, '#b026ff');
+            gradient.addColorStop(1, '#00e5ff');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(i * barWidth + 2, centerY - height / 2, barWidth - 4, height);
+        }
+
+        phase += 0.12;
+        requestAnimationFrame(drawWaveform);
+    }
+    drawWaveform();
+
+    // Random dB fluctuation effect
+    setInterval(() => {
+        const db = Math.floor(42 + Math.random() * 14);
+        document.getElementById('dbDisplay').textContent = db + ' dB';
+    }, 900);
+</script>
+
+</body>
+</html>
